@@ -23,6 +23,7 @@ func TestShouldAddTool_ReadOnly_EmptyEnabledTools(t *testing.T) {
 			ToolConversationsHistory,
 			ToolConversationsReplies,
 			ToolConversationsSearchMessages,
+			ToolAttachmentGetData,
 			ToolChannelsList,
 			ToolUsersSearch,
 		}
@@ -286,30 +287,10 @@ func TestShouldAddTool_WriteTool_Reactions(t *testing.T) {
 	})
 }
 
-func TestShouldAddTool_WriteTool_Attachment(t *testing.T) {
-	t.Run("empty enabledTools and no env var - not registered", func(t *testing.T) {
-		cleanup := setEnv("SLACK_MCP_ATTACHMENT_TOOL", "")
-		defer cleanup()
-
-		result := shouldAddTool(ToolAttachmentGetData, []string{}, "SLACK_MCP_ATTACHMENT_TOOL")
-		assert.False(t, result, "attachment_get_data should NOT be registered when env var is not set")
-	})
-
-	t.Run("empty enabledTools and env var set - registered", func(t *testing.T) {
-		cleanup := setEnv("SLACK_MCP_ATTACHMENT_TOOL", "true")
-		defer cleanup()
-
-		result := shouldAddTool(ToolAttachmentGetData, []string{}, "SLACK_MCP_ATTACHMENT_TOOL")
-		assert.True(t, result, "attachment_get_data should be registered when env var is set")
-	})
-
-	t.Run("explicit enabledTools includes tool - registered without env var", func(t *testing.T) {
-		cleanup := setEnv("SLACK_MCP_ATTACHMENT_TOOL", "")
-		defer cleanup()
-
-		result := shouldAddTool(ToolAttachmentGetData, []string{ToolAttachmentGetData}, "SLACK_MCP_ATTACHMENT_TOOL")
-		assert.True(t, result, "attachment_get_data should be registered when explicitly in enabledTools")
-	})
+func TestShouldAddTool_ReadOnly_Attachment(t *testing.T) {
+	assert.True(t, shouldAddTool(ToolAttachmentGetData, []string{}, ""))
+	assert.True(t, shouldAddTool(ToolAttachmentGetData, []string{ToolAttachmentGetData}, ""))
+	assert.False(t, shouldAddTool(ToolAttachmentGetData, []string{ToolChannelsList}, ""))
 }
 
 // setupMCPClientServer creates an MCP server with the given options and tool handler,
